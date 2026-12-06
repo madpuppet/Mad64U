@@ -15,6 +15,7 @@
 #include "InputScreenWindow.h"
 #include "SpriteViewWindow.h"
 #include "BitmapViewWindow.h"
+#include "ScreenMapViewWindow.h"
 #include "DisAssemblyWindow.h"
 #include "FunctionsWindow.h"
 #include <format>
@@ -570,7 +571,7 @@ void WindowLayout::LoadLayout(const std::vector<std::string>& layoutTokens, size
                                     {
                                         if (!SpriteViewWindow::CreateFromLayoutTokens(this, layoutTokens, idx))
                                         {
-                                            if (!BitmapViewWindow::CreateFromLayoutTokens(this, layoutTokens, idx))
+                                            if (!BitmapViewWindow::CreateFromLayoutTokens(this, layoutTokens, idx) && !ScreenMapViewWindow::CreateFromLayoutTokens(this, layoutTokens, idx))
                                             {
                                                 if (!DisAssemblyWindow::CreateFromLayoutTokens(this, layoutTokens, idx))
                                                 {

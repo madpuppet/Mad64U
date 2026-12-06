@@ -158,6 +158,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="source\BitmapViewWindow.cpp" />
+    <ClCompile Include="source\ScreenMapViewWindow.cpp" />
     <ClCompile Include="source\cpu6502.cpp" />
     <ClCompile Include="source\DisAssemblyWindow.cpp" />
     <ClCompile Include="source\EmuScreenWindow.cpp" />
@@ -285,6 +286,7 @@
     <ClInclude Include="resource.h" />
     <ClInclude Include="source\Application.h" />
     <ClInclude Include="source\BitmapViewWindow.h" />
+    <ClInclude Include="source\ScreenMapViewWindow.h" />
     <ClInclude Include="source\cpu6502.h" />
     <ClInclude Include="source\DisAssemblyWindow.h" />
     <ClInclude Include="source\EmuScreenWindow.h" />

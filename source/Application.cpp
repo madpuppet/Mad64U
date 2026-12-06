@@ -20,6 +20,7 @@
 #include "InputScreenWindow.h"
 #include "SpriteViewWindow.h"
 #include "BitmapViewWindow.h"
+#include "ScreenMapViewWindow.h"
 #include "DisAssemblyWindow.h"
 #include "ViceBridge.h"
 #include "FunctionsWindow.h"
@@ -603,6 +604,7 @@ void Application::CreateMenus()
     windowMenu->m_items.push_back(new WindowMenuItem("Memory View", newWindowMemView));
     windowMenu->m_items.push_back(new WindowMenuItem("Sprite View", newWindowSpriteView));
     windowMenu->m_items.push_back(new WindowMenuItem("Bitmap View", newWindowBitmapView));
+    windowMenu->m_items.push_back(new WindowMenuItem("Screen Map View", []() { WindowManager::Instance().AddWindow(new ScreenMapViewWindow); WindowManager::Instance().LayoutWindows(); }));
     windowMenu->m_items.push_back(new WindowMenuItem("Dissasembly", newWindowDisassembly));
     windowMenu->m_items.push_back(new WindowMenuItem("- - - - - - - - - -", []() {}));
     windowMenu->m_items.push_back(new WindowMenuItem("Toggle Frame Lock", toggleFrameLock));
