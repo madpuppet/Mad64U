@@ -173,14 +173,42 @@ void DeplayPrgToU64Callback(void* userdata, const char* const* filelist, int fil
     }
 }
 
+static void AutoStartFile(const std::string& path)
+{
+    auto cmd = new VBC_RunPrg;
+    cmd->m_path = path;
+    ViceBridge::Instance().SendMad2Vice(cmd);
+}
+
+// autostart the file given on the command line
+void Application::AutoStartFromCommandLine()
+{
+    if (m_autoStartPath.empty())
+        return;
+
+    std::filesystem::path path((const char8_t*)m_autoStartPath.c_str());
+    std::string ext = path.extension().string();
+    for (char& c : ext)
+        c = (char)tolower((unsigned char)c);
+
+    std::error_code ec;
+    if (ext != ".prg" && ext != ".d64" && ext != ".crt")
+        Log(LogGroup::System, "Can't autostart {}: not a PRG, D64 or CRT file\n", m_autoStartPath);
+    else if (!std::filesystem::is_regular_file(path, ec))
+        Log(LogGroup::System, "Can't autostart {}: file not found\n", m_autoStartPath);
+    else
+    {
+        Log(LogGroup::System, "Autostart {}\n", m_autoStartPath);
+        AutoStartFile(m_autoStartPath);
+    }
+}
+
 void AutoStartFileCallback(void* userdata, const char* const* filelist, int filter)
 {
     if (filelist && *filelist)
     {
         RememberViceFileDir(*filelist);
-        auto cmd = new VBC_RunPrg;
-        cmd->m_path = std::string(*filelist);
-        ViceBridge::Instance().SendMad2Vice(cmd);
+        AutoStartFile(*filelist);
     }
 }
 
@@ -989,6 +1017,8 @@ int Application::Run()
             mode = Settings::Instance().GetInt(SETTING_VICE_JOY_PORT) == 1 ? ControllerMode::Joy1 : ControllerMode::Joy2;
         Vice_SetControllerMode(mode);
     }
+
+    AutoStartFromCommandLine();
 
     SDL_Event e;
     while (!m_quit)

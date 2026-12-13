@@ -1221,12 +1221,14 @@ void VBC_RunPrg::Execute()
 {
     ViceBridge::Instance().ClearViceStopped();
     std::filesystem::path path = m_path;
-    std::filesystem::path ext = path.extension();
-    if (ext == ".d64" || ext == ".D64")
+    std::string ext = path.extension().string();
+    for (char& c : ext)
+        c = (char)tolower((unsigned char)c);
+    if (ext == ".d64")
     {
         helper_autostart_d64(m_path.c_str());
     }
-    else if (ext == ".crt" || ext == ".CRT")
+    else if (ext == ".crt")
     {
         helper_autostart_crt(m_path.c_str());
     }

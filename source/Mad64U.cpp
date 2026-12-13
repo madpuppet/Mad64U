@@ -5,7 +5,30 @@
 
 int main(int argc, char* argv[])
 {
+    // Mad64U.exe <file.prg|file.d64|file.crt>: autostart the file in the emulator.
+    // SDL_main hands over UTF-8 arguments. Resolve the path before the current directory changes.
+    std::string autoStartPath;
+    if (argc > 1)
+    {
+        std::error_code ec;
+        std::filesystem::path path((const char8_t*)argv[1]);
+        auto absPath = std::filesystem::absolute(path, ec).u8string();
+        autoStartPath = ec ? argv[1] : std::string((const char*)absPath.c_str());
+    }
+
+    // data files are loaded relative to the current directory, which is somewhere else when started from a
+    // command prompt, a build script or a file association
+    if (const char* basePath = SDL_GetBasePath())
+    {
+        std::error_code ec;
+        std::filesystem::path base((const char8_t*)basePath);
+        if (std::filesystem::is_directory(base / "data", ec))
+            std::filesystem::current_path(base, ec);
+    }
+
     Application::Startup();
+    if (!autoStartPath.empty())
+        Application::Instance().SetAutoStart(autoStartPath);
     return Application::Instance().Run();
 }
 

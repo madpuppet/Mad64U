@@ -88,6 +88,9 @@ public:
 
     void Quit() { m_quit = true; }
 
+    // PRG / D64 / CRT (full path) to autostart in the emulator once Run() has started it
+    void SetAutoStart(const std::string& path) { m_autoStartPath = path; }
+
     void SelectTheme(const char *theme);
     ThemeProperties& GetThemeProperties() { return *m_activeTheme; }
 
@@ -124,7 +127,10 @@ protected:
     void SaveThemesToSettings();
     ThemeProperties* FindTheme(const char* name);
 
+    void AutoStartFromCommandLine();
+
     bool m_quit = false;
+    std::string m_autoStartPath;
     ThemeProperties* m_activeTheme;
     std::vector<ThemeProperties*> m_themes;
 
