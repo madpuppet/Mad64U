@@ -1,10 +1,16 @@
 #include "common.h"
 #include "Application.h"
+#include "TestRun.h"
 #include <SDL3/SDL_main.h>
 #include <fstream>
 
 int main(int argc, char* argv[])
 {
+    // Mad64U.exe <file> --headless ...: an automated test, without windows (see TestRun.h)
+    bool testRun = TestRun::Requested(argc, argv);
+    if (testRun && !TestRun::ParseArguments(argc, argv))
+        return TestRun::Exit_Error;
+
     // Mad64U.exe <file.prg|file.d64|file.crt>: autostart the file in the emulator.
     // SDL_main hands over UTF-8 arguments. Resolve the path before the current directory changes.
     std::string autoStartPath;
@@ -25,6 +31,9 @@ int main(int argc, char* argv[])
         if (std::filesystem::is_directory(base / "data", ec))
             std::filesystem::current_path(base, ec);
     }
+
+    if (testRun)
+        TestRun::Run();
 
     Application::Startup();
     if (!autoStartPath.empty())

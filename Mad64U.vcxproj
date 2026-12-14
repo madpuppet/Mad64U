@@ -164,6 +164,7 @@
     <ClCompile Include="source\EmuScreenWindow.cpp" />
     <ClCompile Include="source\VicScreenWindow.cpp" />
     <ClCompile Include="source\SidWindow.cpp" />
+    <ClCompile Include="source\TestRun.cpp" />
     <ClCompile Include="source\DriveIOWindow.cpp" />
     <ClCompile Include="source\InputScreenWindow.cpp" />
     <ClCompile Include="source\Importer.cpp" />
@@ -292,6 +293,7 @@
     <ClInclude Include="source\EmuScreenWindow.h" />
     <ClInclude Include="source\VicScreenWindow.h" />
     <ClInclude Include="source\SidWindow.h" />
+    <ClInclude Include="source\TestRun.h" />
     <ClInclude Include="source\DriveIOWindow.h" />
     <ClInclude Include="source\InputScreenWindow.h" />
     <ClInclude Include="source\Importer.h" />

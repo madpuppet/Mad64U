@@ -3,6 +3,7 @@
 #include "LogManager.h"
 #include "SourceFileManager.h"
 #include "WindowManager.h"
+#include "TestRun.h"
 
 extern "C" int helper_set_video_mode(int pal);
 extern "C" int helper_set_volume(int volume);
@@ -11,9 +12,9 @@ extern "C" void helper_get_raster_pos(unsigned int* rasterLine, unsigned int* ra
 extern "C" int helper_suspend_sound();
 extern "C" int helper_resume_sound();
 extern "C" void helper_keyboard_set(int row, int column, int value);
-extern "C" void helper_autostart_prg(const char* path);
-extern "C" void helper_autostart_d64(const char* path);
-extern "C" void helper_autostart_crt(const char* path);
+extern "C" int helper_autostart_prg(const char* path);
+extern "C" int helper_autostart_d64(const char* path);
+extern "C" int helper_autostart_crt(const char* path);
 extern "C" int helper_set_breakpoint(int memaddr);
 extern "C" void helper_mount_d64(const char* path);
 extern "C" void helper_set_warp_mode(bool enable);
@@ -198,6 +199,8 @@ extern "C" void mad64_process_cycle(u64 clock, u16 pc_addr, u8 a, u8 x, u8 y, u8
     s_emulationState.m_pcTouch[pc_addr] = clock;
     s_emulationState.m_traceCurrIdx = nextIdx;
 
+    TestRun::Instruction(pc_addr);
+
     bool rasterHit = false;
     if (s_emulationState.m_rasterMode != VicRasterPointMode::Off)
         rasterHit = CheckRasterPoint();
@@ -269,6 +272,12 @@ extern "C" void mad64_video_refresh(u8* buffer, int width, int height, int first
     if (width == 0 || height == 0)
         return;
 
+    if (TestRun::IsActive())
+    {
+        TestRun::Picture(buffer, width, firstLine, lastLine);
+        return;
+    }
+
     auto cmd = new VBC_NewFrame;
     cmd->m_buffer = new u8[width * height];
     cmd->m_height = height;
@@ -287,6 +296,7 @@ extern "C" void mad64_process_vice_commands(void)
     ViceBridge::Instance().CaptureSidState();
     ViceBridge::Instance().CaptureDriveState();
     ViceBridge::Instance().CaptureInputState();
+    TestRun::Frame();
 }
 
 static SidScope s_sidScope;
@@ -1224,17 +1234,24 @@ void VBC_RunPrg::Execute()
     std::string ext = path.extension().string();
     for (char& c : ext)
         c = (char)tolower((unsigned char)c);
+    int result;
     if (ext == ".d64")
     {
-        helper_autostart_d64(m_path.c_str());
+        result = helper_autostart_d64(m_path.c_str());
     }
     else if (ext == ".crt")
     {
-        helper_autostart_crt(m_path.c_str());
+        result = helper_autostart_crt(m_path.c_str());
     }
     else
     {
-        helper_autostart_prg(m_path.c_str());
+        result = helper_autostart_prg(m_path.c_str());
+    }
+
+    if (result < 0)
+    {
+        Log(LogGroup::System, "Couldn't autostart {}\n", m_path);
+        TestRun::StartFailed();
     }
 }
 

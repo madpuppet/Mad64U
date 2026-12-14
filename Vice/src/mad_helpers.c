@@ -12,20 +12,48 @@
 #include "attach.h"
 #include "vsync.h"
 #include "viciitypes.h"
+#include "videoarch.h"
 #include <string.h>
 
-void helper_autostart_crt(const char* path)
+/* MAD64: the autostart functions return a negative number if the file can't be started */
+int helper_autostart_crt(const char* path)
 {
     if (cartridge_attach_image(CARTRIDGE_CRT, path) < 0)
-        return;
+        return -1;
 
     machine_trigger_reset(MACHINE_RESET_MODE_POWER_CYCLE);
+    return 0;
 }
 
-void helper_autostart_prg(const char* path)
+int helper_autostart_prg(const char* path)
 {
     resources_set_int("AutostartPrgMode", 1);
-    autostart_prg(path, AUTOSTART_MODE_RUN);
+    return autostart_prg(path, AUTOSTART_MODE_RUN);
+}
+
+/* MAD64: for test runs, on the emulation thread */
+
+/* still resetting, loading or typing RUN */
+int helper_autostart_in_progress(void)
+{
+    return autostart_in_progress();
+}
+
+int helper_is_jammed(void)
+{
+    return machine_is_jammed();
+}
+
+/* is the BASIC ROM what the CPU sees at $a000? */
+int helper_basic_rom_visible(void)
+{
+    return (mem_get_current_bank_config() & 3) == 3;
+}
+
+/* warp mode draws only a few frames a second: make the next one it draws the current one */
+void helper_draw_next_frame(void)
+{
+    vicii.raster.canvas->warp_next_render_tick = 0;
 }
 
 void helper_mount_d64(const char* path)
